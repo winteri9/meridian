@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>MERIDIAN · CAL. 6497 · сборка</title>
+<style>
+  :root{
+    --bg:#0F1214; --surf:#30373C; --metal:#98A1A7; --fg:#ECEAE3; --muted:#9AA2A6; --acc:#F0642C;
+    --pad:clamp(20px,3.4vw,56px);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:auto}
+  html,body{margin:0;background:var(--bg)} body{overflow-x:clip}
+  body{font:400 15px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--muted);
+       -webkit-font-smoothing:antialiased;letter-spacing:.01em}
+  ::selection{background:var(--acc);color:var(--bg)}
+  body.clean .top, body.clean #hero, body.clean .solid, body.clean .foot, body.clean #pin .sticky{display:none!important}
+  body.clean{overflow:hidden}
+  body.clean #stage{position:fixed;inset:0;width:100vw;height:100vh}
+  #stage{position:fixed;inset:0;z-index:0;overflow:hidden}
+  #stage canvas{position:absolute;inset:0;display:block}
+  .scrim{position:absolute;pointer-events:none;z-index:1}
+  .scrim.a{left:2vw;top:4vh;width:36vw;height:24vh;
+    background:radial-gradient(closest-side, #F2F0EB 0%, #F2F0EB 62%, rgba(242,240,235,.85) 78%, rgba(242,240,235,0) 100%)}
+  .scrim.b{right:0;bottom:0;width:26vw;height:16vh;
+    background:radial-gradient(closest-side, #F2F0EB 0%, #F2F0EB 58%, rgba(242,240,235,.8) 76%, rgba(242,240,235,0) 100%)}
+  #film2d{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:opacity}
+  #stage canvas:not(#film2d){transition:opacity .25s linear}
+  #pin .sticky::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,12,14,.88) 0%,rgba(10,12,14,.45) 16%,
+      rgba(10,12,14,0) 34%,rgba(10,12,14,0) 62%,rgba(10,12,14,.72) 86%,rgba(10,12,14,.92) 100%)}
+  canvas{display:block}
+  main,.foot{position:relative;z-index:1}
+  section{position:relative}
+  .solid{background:var(--bg);z-index:2}
+
+  .mono{font:500 11px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+  .acc{color:var(--acc)}
+  .rule{height:1px;background:rgba(255,255,255,.12);width:100%}
+  .wrap{max-width:1560px;margin:0 auto;padding:0 var(--pad)}
+
+  /* header */
+  .top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .35s;
+       padding:18px var(--pad);mix-blend-mode:normal}
+  .top .brand{display:flex;align-items:baseline;gap:14px;color:var(--fg)}
+  .top .brand b{font:700 15px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.32em}
+  .top .brand i{font-style:normal;opacity:.45}
+  .top .right{display:flex;align-items:center;gap:22px}
+  .dots{display:flex;gap:7px;align-items:center}
+  .dots span{font:500 10px/1 "Helvetica Neue",Arial;letter-spacing:.2em;opacity:.5;margin-right:4px;text-transform:uppercase;color:var(--fg)}
+  .dot{width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.2);cursor:pointer;padding:0;transition:.2s}
+  .dot:hover{transform:scale(1.15)}
+  .top.hide{transform:translateY(-105%)}
+  .rv{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .rv.on{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){ .rv{opacity:1;transform:none;transition:none} }
+
+  /* hero */
+  #hero::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:linear-gradient(100deg, rgba(242,240,235,.97) 0%, rgba(242,240,235,.94) 30%,
+    rgba(242,240,235,.55) 46%, rgba(242,240,235,0) 62%)}
+  #hero>*{position:relative;z-index:2}
+  #hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;
+        padding:0 0 clamp(28px,5vh,56px);pointer-events:none}
+  #hero .kick{position:absolute;top:96px;left:var(--pad)}
+  #hero h1{margin:0;padding:0 var(--pad);color:var(--fg);
+           font:700 clamp(46px,8.2vw,150px)/.86 "Helvetica Neue",Helvetica,Arial,sans-serif;
+           letter-spacing:-.045em;text-transform:uppercase}
+  #hero h1 em{font-style:normal;color:var(--acc)}
+  #hero .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;
+                padding:26px var(--pad) 0;margin-top:24px}
+  #hero .bottom p{margin:0;max-width:44ch;line-height:1.6}
+  .scrollhint{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .scrollhint i{display:block;width:34px;height:1px;background:var(--acc)}
+
+  /* concept */
+  #concept{padding:clamp(80px,12vh,160px) 0}
+  .two{display:grid;grid-template-columns:220px 1fr;gap:clamp(24px,5vw,90px);align-items:start}
+  .lead{color:var(--fg);font:400 clamp(22px,2.5vw,38px)/1.35 "Helvetica Neue",Helvetica,Arial;letter-spacing:-.015em;margin:0}
+  .lead b{font-weight:700}
+  .sub{max-width:56ch;margin:26px 0 0;line-height:1.7}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:64px;border-top:1px solid rgba(255,255,255,.12);padding-top:26px}
+  .facts b{display:block;color:var(--fg);font:400 clamp(28px,3.4vw,52px)/1 "Helvetica Neue",Helvetica,Arial;letter-spacing:-.03em;margin-bottom:8px}
+
+  /* pin / explode */
+  #pin{height:420vh}
+  #pin .sticky{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:space-between;
+               padding:88px var(--pad) 34px;pointer-events:none}
+  #pin .layers{align-self:flex-end;display:flex;flex-direction:column;gap:12px;text-align:right;margin-top:auto;
+    padding:18px 20px;border-radius:14px;background:rgba(9,11,13,.62);
+    backdrop-filter:blur(14px) saturate(120%);-webkit-backdrop-filter:blur(14px) saturate(120%);
+    border:1px solid rgba(255,255,255,.08)}
+  #pin .ph{align-items:center}
+  #pin .ph > *{background:rgba(9,11,13,.62);backdrop-filter:blur(14px);padding:6px 10px;border-radius:9px}
+  #pin .layers div{display:flex;align-items:center;gap:12px;justify-content:flex-end;color:var(--muted);
+                   transition:color .35s,opacity .35s;opacity:.34}
+  #pin .layers div.on{color:var(--fg);opacity:1}
+  #pin .layers div i{display:block;height:1px;width:60px;background:currentColor;opacity:.5}
+  #pin .ph{display:flex;justify-content:space-between;align-items:flex-end}
+  .bar{height:1px;background:rgba(9,11,13,.62);margin-top:16px;position:relative;backdrop-filter:blur(8px)}
+  .bar i{position:absolute;left:0;top:0;height:100%;width:0;background:var(--acc)}
+
+  /* specs */
+  #specs{padding:clamp(80px,12vh,150px) 0}
+  .rows{margin-top:44px;border-top:1px solid rgba(255,255,255,.12)}
+  .row{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:20px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.12);
+       align-items:baseline;color:var(--muted)}
+  .row b{color:var(--fg);font-weight:400;font-size:17px;letter-spacing:-.01em}
+  .row span:last-child{text-align:right}
+
+  /* palettes */
+  #pal{padding:clamp(80px,12vh,150px) 0}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+  .card{border:1px solid rgba(255,255,255,.12);padding:22px;display:flex;flex-direction:column;gap:16px;
+        background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0))}
+  .card h3{margin:0;color:var(--fg);font:700 20px/1.1 "Helvetica Neue",Arial;letter-spacing:-.01em;text-transform:uppercase}
+  .sw{display:flex;gap:6px}
+  .sw div{height:26px;flex:1;border:1px solid rgba(255,255,255,.08)}
+  .hex{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font:400 11px/1.7 ui-monospace,Consolas,monospace;color:var(--muted)}
+  .hex em{font-style:normal;opacity:.55;letter-spacing:.08em}
+  .ratio{font:500 10px/1.5 "Helvetica Neue",Arial;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+  .card p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+  .card .why{color:var(--fg)}
+
+  /* footer */
+  .foot{background:var(--bg);overflow:hidden;padding-top:clamp(70px,10vh,130px)}
+  .foot .cta{font:700 clamp(40px,7vw,120px)/.9 "Helvetica Neue",Helvetica,Arial;letter-spacing:-.045em;
+             text-transform:uppercase;color:var(--fg);margin:0}
+  .foot .cta em{font-style:normal;color:var(--acc)}
+  .foot .row2{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:34px}
+  .foot .row2 p{max-width:46ch;margin:0}
+  .foot .mail{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--acc);padding-bottom:4px;white-space:nowrap}
+  .foot .mail:hover{color:var(--acc)}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:clamp(50px,8vh,90px);
+         border-top:1px solid rgba(255,255,255,.12);padding-top:26px}
+  .grid4 h4{margin:0 0 10px;font:500 10px/1 "Helvetica Neue",Arial;letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+  .grid4 p{margin:0;color:var(--fg);font-size:14px;line-height:1.7}
+  .grid4 small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+  .watermark{font:700 clamp(120px,26vw,520px)/.72 "Helvetica Neue",Helvetica,Arial;letter-spacing:-.05em;
+             color:var(--fg);opacity:.045;white-space:nowrap;user-select:none;margin:clamp(30px,5vh,70px) 0 0 -1vw}
+  .cred{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+        border-top:1px solid rgba(255,255,255,.12);padding:20px 0 26px;margin-top:-10px}
+  @media (max-width:900px){
+    .two{grid-template-columns:1fr}
+    .facts{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .grid4{grid-template-columns:1fr 1fr}
+    .row{grid-template-columns:1fr;gap:6px}
+    .row span:last-child{text-align:left}
+    #hero h1{font-size:clamp(40px,12vw,80px)}
+  }
+
+  /* ---------- light 'paper' theme ---------- */
+  :root{--bg:#F2F0EB;--surf:#E3DED4;--fg:#0E1013;--muted:#5C6266;--acc:#D9512A}
+  html,body{background:#F2F0EB}
+  body{color:var(--muted)}
+  .solid{background:#F2F0EB}
+  #sw{display:none!important}
+  .top{color:var(--fg)}
+  .top .mono{color:var(--fg);opacity:.75}
+  #stage canvas:not(#film2d){display:none!important}
+  #film2d{opacity:0;transition:opacity .6s ease}
+  body.reel #film2d{opacity:1}
+  #hero h1{color:var(--fg)}
+  #hero h1 em{color:var(--acc)}
+  #hero .bottom p{color:var(--muted)}
+  #hero .kick{color:var(--fg)}
+  #hero .scrollhint{color:var(--fg);opacity:.6}
+  #pin .sticky::before{background:linear-gradient(180deg,rgba(242,240,235,.95) 0%,rgba(242,240,235,.6) 13%,
+    rgba(242,240,235,0) 30%,rgba(242,240,235,0) 68%,rgba(242,240,235,.72) 88%,rgba(242,240,235,.96) 100%)}
+  #pin .layers{background:rgba(255,255,255,.7);border:1px solid rgba(14,16,19,.1);color:var(--fg);
+    box-shadow:0 18px 50px rgba(14,16,19,.10)}
+  #pin .layers div{color:var(--muted);opacity:.55}
+  #pin .layers div.on{color:var(--fg);opacity:1}
+  #pin .ph>*{background:rgba(255,255,255,.78);color:var(--fg);backdrop-filter:blur(10px)}
+  #pin .ph .mono,#pin .sticky .mono,#pin .sticky .scrollhint{color:var(--fg);opacity:.62}
+  .bar{background:rgba(14,16,19,.16)}
+  .rows,.row{border-color:rgba(14,16,19,.14)}
+  .card,.cards>div{background:#FBF9F5;border:1px solid rgba(14,16,19,.1)}
+  .foot{background:#0B0D0F}
+  .foot .cta,.foot .cta em{color:#F2F1EC}
+  .foot .cta em{color:#D9512A}
+  .foot,.foot .mono,.foot p{color:#8E9498}
+  .foot .watermark{color:#F2F1EC;opacity:.06}
+  .foot .grid4 span{color:#676D71}
+  .foot .row2,.foot .cta{color:#F2F1EC}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="film2d" aria-hidden="true"></canvas><div class="scrim a"></div><div class="scrim b"></div></div>
+
+<header class="top">
+  <div class="brand"><b>MERIDIAN</b><i class="mono">CAL. 6497</i></div>
+  <div class="right">
+    <div class="dots mono" id="sw"><span>Палитра</span></div>
+    <div class="mono" style="color:var(--fg);opacity:.85">Концепт · 2026</div>
+  </div>
+</header>
+
+<main>
+  <section id="hero">
+    <div class="kick mono">Титан · ручной завод · 36,6 мм</div>
+    <h1>Механизм,<br>а не <em>драгоценность</em>.</h1>
+    <div class="bottom">
+      <p>Часы, у которых нет ничего лишнего: только платина с перлажем, мосты с женевскими полосами,
+         полированная сталь колёс, синие винты и рубин в каждом камне.</p>
+      <div class="scrollhint mono"><i></i>Листай — разберём</div>
+    </div>
+  </section>
+
+  <section id="concept" class="solid">
+    <div class="wrap">
+      <div class="two">
+        <div class="mono" style="color:var(--acc)">01 / Концепт</div>
+        <div>
+          <p class="lead">Часы показывают время <b>механизмом</b>, а не ценой.<br>
+             Поэтому здесь нет золота, мрамора и «премиального» градиента.</p>
+          <p class="sub">Корпус — титан Ti-6Al-4V, матовый, без полировки. Внутри — калибр 6497:
+             барабан, колёсная передача, анкер, баланс с волоском. Всё, что видно, — работает.
+             Всё, что не работает, — отсутствует.</p>
+        </div>
+      </div>
+      <div class="facts">
+        <div><b>36,6</b><span class="mono">мм — диаметр калибра</span></div>
+        <div><b>22</b><span class="mono">детали в разборке</span></div>
+        <div><b>18</b><span class="mono">камней в механизме</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pin">
+    <div class="sticky">
+      <div class="ph">
+        <div class="mono" style="color:var(--acc)">02 / Разборка</div>
+        <div class="mono" id="pinPct">0%</div>
+      </div>
+      <div class="layers mono" id="layers">
+        <div data-k="0"><span>Сапфир 1,4 мм</span><i></i></div>
+        <div data-k="1"><span>Стрелки · безель</span><i></i></div>
+        <div data-k="2"><span>Циферблат</span><i></i></div>
+        <div data-k="3"><span>Мосты · винты</span><i></i></div>
+        <div data-k="4"><span>Колёсная передача</span><i></i></div>
+        <div data-k="5"><span>Платина · перлаж</span><i></i></div>
+      </div>
+      <div>
+        <div class="mono" style="display:flex;justify-content:space-between;color:#565C60">
+          <span>Скролл</span><span>Обратно — соберётся</span>
+        </div>
+        <div class="bar"><i id="pinBar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="specs" class="solid">
+    <div class="wrap">
+      <div class="mono" style="color:var(--acc)">03 / Характеристики</div>
+      <div class="rows">
+        <div class="row"><span class="mono">Корпус</span><b>Ti-6Al-4V, матовый</b><span class="mono">36,6 мм · высота 9,2 мм</span></div>
+        <div class="row"><span class="mono">Калибр</span><b>6497, ручной завод</b><span class="mono">22 детали · 18 камней</span></div>
+        <div class="row"><span class="mono">Частота</span><b>18 000 A/h</b><span class="mono">2,5 Гц · 5 полуколебаний в секунду</span></div>
+        <div class="row"><span class="mono">Запас хода</span><b>42 часа</b><span class="mono">один барабан</span></div>
+        <div class="row"><span class="mono">Стекло</span><b>Сапфир 1,4 мм</b><span class="mono">антиблик с двух сторон</span></div>
+        <div class="row"><span class="mono">Водозащита</span><b>50 м</b><span class="mono">заводная головка с прокладкой</span></div>
+        <div class="row"><span class="mono">Ремень</span><b>Каучук, 20 мм</b><span class="mono">быстросъёмный</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pal" class="solid">
+    <div class="wrap">
+      <div class="mono" style="color:var(--acc)">04 / Цвет</div>
+      <p class="lead" style="margin-top:22px;max-width:26ch">Один цвет.<br>Графит, титан, сталь.</p>
+      <p style="margin-top:20px;max-width:58ch">Корпус не перекрашивается и не подстраивается под фон:
+        титан держит один тон при любом свете. Акцент один — секундная стрелка и интерфейс, больше нигде.</p>
+      <div class="facts">
+        <div><b style="color:#101214">#101214</b><span class="mono">графит — циферблат и текст</span></div>
+        <div><b style="color:#C8CCCE">#C8CCCE</b><span class="mono">титан — корпус и браслет</span></div>
+        <div><b style="color:#D9512A">#D9512A</b><span class="mono">акцент — одна секундная стрелка</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="mono" style="color:var(--acc)">05 / Контакт</div>
+    <p class="cta" style="margin-top:22px">Есть проект?<br><em>Соберём</em> и разберём.</p>
+    <div class="row2">
+      <p>Концепт MERIDIAN — демонстрация того, что мы умеем: трёхмерная разборка на скролле,
+         типографика, палитра под продукт и проверка контраста без «на глаз».</p>
+      <a class="mail mono" href="https://t.me/winteri9" target="_blank" rel="noopener">Telegram / @winteri9 ↗</a>
+    </div>
+    <div class="grid4">
+      <div><h4>Студия</h4><p>VOIDCODE<small>концепт, дизайн, вёрстка, WebGL</small></p></div>
+      <div><h4>Связь</h4><p>Telegram @winteri9<small>единственный канал связи</small></p></div>
+      <div><h4>Проект</h4><p>MERIDIAN<small>часовой концепт · CAL. 6497</small></p></div>
+      <div><h4>Правовое</h4><p>Не бренд, не серия<small>дизайн-концепт, не товар</small></p></div>
+    </div>
+    <div class="watermark">MERIDIAN</div>
+    <div class="cred mono">
+      <span>© 2026 VOIDCODE · MERIDIAN CONCEPT</span>
+      <span>Рендер: WebGL · без видео и GIF</span>
+      <span>Данные калибра: 6497, 36,6 мм</span>
+    </div>
+  </div>
+</footer>
+
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const Q = new URLSearchParams(location.search);
+
+/* ---------------------------------------------------------------- palettes */
+const PALETTES = {
+  instrument: { bg:'#0F1214', surface:'#30373C', metal:'#98A1A7', fg:'#ECEAE3', muted:'#9AA2A6', acc:'#F0642C' },
+  precision:  { bg:'#0C1116', surface:'#263746', metal:'#B3C2CC', fg:'#E9F0F2', muted:'#93A6AF', acc:'#6BC0D8' },
+  warmmetal:  { bg:'#100D0A', surface:'#3E3529', metal:'#A5988A', fg:'#F0E8DB', muted:'#A99C8A', acc:'#9AA86B' }
+};
+let PAL = PALETTES[Q.get('pal')] ? Q.get('pal') : 'instrument';
+const P = () => PALETTES[PAL];
+
+/* ----------------------------------------------------------------- renderer */
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('stage').appendChild(renderer.domElement);
+
+/* ---- pre-rendered film: WebP sequence drawn on a 2D canvas ---- */
+const film2d = document.getElementById('film2d');
+const fctx = film2d.getContext('2d', { alpha:false });
+const NFRAMES = 145;
+// native 1x on ordinary screens, 2x set only where the panel can actually show it
+const HIDPI = (devicePixelRatio || 1) >= 1.5;
+const SET = HIDPI ? 'seq-film-2k' : 'seq-film-1x';
+const FRAME_W = HIDPI ? 2560 : 1280, FRAME_H = HIDPI ? 1326 : 662;
+const CROP_Y = 152, CROP_H = 452;   // drop the burned-in step caption and the generator watermark
+const frames = new Array(NFRAMES);
+let framesLoaded = 0, lastDrawn = -1;
+
+function frameURL(i){ return `${SET}/f${String(i+1).padStart(4,'0')}.webp`; }
+for (let i = 0; i < NFRAMES; i++){
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => {
+    framesLoaded++;
+    img.decode?.().catch(()=>{});
+    if (framesLoaded === 12){ window.__filmReady = true; document.body.classList.add('reel'); }
+    if (lastDrawn === i) drawFrame(i, true);
+  };
+  img.src = frameURL(i);
+  frames[i] = img;
+}
+
+function sizeFilm(){
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  film2d.width  = Math.min(FRAME_W, Math.round(innerWidth  * dpr));
+  film2d.height = Math.round(film2d.width * innerHeight / innerWidth);
+}
+sizeFilm();
+addEventListener('resize', () => { sizeFilm(); lastDrawn = -1; });
+
+function pick(i){
+  // nearest already-decoded frame: a missing frame must never freeze the scrub
+  const ok = j => { const im = frames[j]; return im && im.complete && im.naturalWidth; };
+  if (ok(i)) return i;
+  for (let d = 1; d < NFRAMES; d++){
+    if (ok(i - d)) return i - d;
+    if (ok(i + d)) return i + d;
+  }
+  return -1;
+}
+
+function drawFrame(i, force){
+  if (!force && i === lastDrawn) return;
+  const real = pick(i);
+  if (real < 0) return;
+  const img = frames[real];
+  const cw = film2d.width, ch = film2d.height;
+  const scale = cw / FRAME_W;                 // 1:1 with the source width — no resampling
+  const dw = FRAME_W * scale, dh = FRAME_H * scale;
+  const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+  fctx.fillStyle = '#ffffff';
+  fctx.fillRect(0, 0, cw, ch);
+  fctx.drawImage(img, dx, dy, dw, dh);
+  // paint out the burned-in step caption and the generator watermark
+  // lift the studio white onto the page paper so the plate has no visible edges
+  fctx.globalCompositeOperation = 'multiply';
+  fctx.fillStyle = '#F2F0EB';
+  fctx.fillRect(0, 0, cw, ch);
+  fctx.globalCompositeOperation = 'source-over';
+  lastDrawn = i;
+}
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.5, 900);
+const target = new THREE.Vector3(0, 1.7, 0);
+
+/* ------------------------------------------------------------------ env map */
+function envTexture(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#07090a'; g.fillRect(0,0,1024,512);
+  const box = (x,y,w,h,a)=>{ const gr = g.createLinearGradient(x,y,x,y+h);
+    gr.addColorStop(0,`rgba(255,255,255,${a})`); gr.addColorStop(.55,`rgba(230,236,240,${a*.55})`);
+    gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x,y,w,h); };
+  box(150, 40, 300, 210, .95);      // big overhead softbox
+  box(600, 90, 250, 170, .70);      // right
+  box(-40, 150, 200, 200, .45);     // left bounce
+  g.fillStyle = 'rgba(180,196,206,.30)'; g.fillRect(0, 380, 1024, 132);
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+const ENV = pmrem.fromEquirectangular(envTexture()).texture;
+scene.environment = ENV;
+
+/* ------------------------------------------------------------------- lights */
+const key = new THREE.DirectionalLight(0xffffff, 2.1);
+key.position.set(26, 46, 34); key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+const sc = key.shadow.camera; sc.left=-30; sc.right=30; sc.top=30; sc.bottom=-30; sc.near=1; sc.far=140; sc.updateProjectionMatrix(); key.shadow.bias = -0.0009; key.shadow.normalBias = 0.02;
+key.shadow.bias = -0.0009;
+scene.add(key);
+const rim = new THREE.DirectionalLight(new THREE.Color('#cfdce8'), 2.4);
+rim.position.set(-38, 18, -34); scene.add(rim);
+const fill = new THREE.DirectionalLight(new THREE.Color('#a8b8c4'), 0.85);
+fill.position.set(-14, 22, 40); scene.add(fill);
+scene.add(new THREE.AmbientLight(new THREE.Color('#6e7c85'), 0.28));
+
+/* shadows: only a contact catcher, backdrop stays CSS */
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.ShadowMaterial({ opacity:.55 }));
+floor.rotation.x = -Math.PI/2; floor.position.y = -1.4; floor.receiveShadow = true; scene.add(floor);
+
+/* --------------------------------------------------------------- textures */
+function canvasTex(w,h,draw){
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
+  return t;
+}
+/* perlage: overlapping circular brush marks */
+const perlageTex = canvasTex(1024,1024,(g,w,h)=>{
+  g.fillStyle = '#8d9296'; g.fillRect(0,0,w,h);
+  const step = 15;
+  for(let y=-step; y<h+step; y+=step){
+    for(let x=-step; x<w+step; x+=step){
+      const cx = x + ((y/step)%2? step*.5:0) + (Math.random()-.5)*5;
+      const cy = y + (Math.random()-.5)*5, r = step*.62;
+      const rg = g.createRadialGradient(cx-r*.3, cy-r*.3, 1, cx, cy, r);
+      rg.addColorStop(0,'rgba(224,230,233,.34)');
+      rg.addColorStop(.65,'rgba(188,194,197,.12)');
+      rg.addColorStop(1,'rgba(74,80,84,.16)');
+      g.fillStyle = rg; g.beginPath(); g.arc(cx,cy,r,0,7); g.fill();
+    }
+  }
+});
+perlageTex.wrapS = perlageTex.wrapT = THREE.RepeatWrapping;
+
+/* geneva stripes for bridges */
+const stripeTex = canvasTex(1024,1024,(g,w,h)=>{
+  g.fillStyle = '#b9bdbe'; g.fillRect(0,0,w,h);
+  g.save(); g.translate(w/2,h/2); g.rotate(-Math.PI/5);
+  const bw = 34;
+  for(let x=-w; x<w; x+=bw){
+    const gr = g.createLinearGradient(x,0,x+bw,0);
+    gr.addColorStop(0,'rgba(255,255,255,.34)');
+    gr.addColorStop(.5,'rgba(196,201,203,.06)');
+    gr.addColorStop(1,'rgba(96,102,106,.30)');
+    g.fillStyle = gr; g.fillRect(x,-h,bw,h*2);
+  }
+  g.restore();
+  for(let i=0;i<2600;i++){
+    g.fillStyle = `rgba(255,255,255,${Math.random()*.05})`;
+    g.fillRect(Math.random()*w, Math.random()*h, 1.6, 1.6);
+  }
+});
+stripeTex.wrapS = stripeTex.wrapT = THREE.RepeatWrapping;
+
+/* ------------------------------------------------------------------ materials */
+const M = {};
+function buildMaterials(){
+  const p = P();
+  M.plate = new THREE.MeshStandardMaterial({ color:'#b9bec0', map:perlageTex, roughness:.46, metalness:.86, envMapIntensity:1.0 });
+  M.bridge = new THREE.MeshStandardMaterial({ color:'#b3b9bb', map:stripeTex, roughness:.31, metalness:.94, envMapIntensity:1.15 });
+  M.steel = new THREE.MeshStandardMaterial({ color:'#c9d2d6', roughness:.17, metalness:1.0, envMapIntensity:1.35 });
+  M.steelSoft = new THREE.MeshStandardMaterial({ color:'#aeb6ba', roughness:.36, metalness:1.0, envMapIntensity:1.05 });
+  M.blued = new THREE.MeshStandardMaterial({ color:'#2f4470', roughness:.3, metalness:.9, envMapIntensity:1.1 });
+  M.ruby = new THREE.MeshPhysicalMaterial({ color:'#8f0f2b', roughness:.08, metalness:0, clearcoat:1, clearcoatRoughness:.05, envMapIntensity:2.2, emissive:new THREE.Color('#3a0410'), emissiveIntensity:.28 });
+  M.case = new THREE.MeshStandardMaterial({ color:new THREE.Color(p.metal), roughness:.4, metalness:.92, envMapIntensity:1.0 });
+  M.dial = new THREE.MeshStandardMaterial({ color:new THREE.Color(p.surface), roughness:.65, metalness:.12, envMapIntensity:.45 });
+  M.accent = new THREE.MeshStandardMaterial({ color:new THREE.Color(p.acc), roughness:.42, metalness:.15, envMapIntensity:.9 });
+  M.hand = new THREE.MeshStandardMaterial({ color:new THREE.Color(p.fg), roughness:.22, metalness:.95, envMapIntensity:1.3 });
+  M.print = new THREE.MeshBasicMaterial({ color:new THREE.Color(p.fg) });
+  M.glass = new THREE.MeshPhysicalMaterial({ color:'#eaf2f6', roughness:.03, metalness:0, transparent:true, opacity:.10, envMapIntensity:1.0, side:THREE.FrontSide });
+}
+buildMaterials();
+
+/* ------------------------------------------------------------------ helpers */
+const R = (a,b)=>a + Math.random()*(b-a);
+
+function gearGeo(rOut, rRoot, teeth, thick, holeR=0, toothW=.34){
+  const s = new THREE.Shape();
+  const step = Math.PI*2/teeth;
+  const spike = step*toothW*.5;
+  for(let i=0;i<=teeth;i++){
+    const a = i*step;
+    const am = a - step*.5;
+    const p1 = [Math.cos(am+spike)*rOut*.985, Math.sin(am+spike)*rOut*.985];
+    const p2 = [Math.cos(am-step*.5+step*.18)*rRoot, Math.sin(am-step*.5+step*.16)*rRoot];
+  }
+  // simple swept profile: alternate root/tip
+  const pts = [];
+  for(let i=0;i<teeth;i++){
+    const a0 = i*step;
+    pts.push([Math.cos(a0 - spike)*rOut, Math.sin(a0 - spike)*rOut]);
+    pts.push([Math.cos(a0 + spike)*rOut, Math.sin(a0 + spike)*rOut]);
+    pts.push([Math.cos(a0 + step*.5 - spike*.6)*rRoot, Math.sin(a0 + step*.5 - spike*.6)*rRoot]);
+    pts.push([Math.cos(a0 + step*.5 + spike*.6)*rRoot, Math.sin(a0 + step*.5 + spike*.6)*rRoot]);
+  }
+  s.moveTo(pts[0][0], pts[0][1]);
+  for(let i=1;i<pts.length;i++) s.lineTo(pts[i][0], pts[i][1]);
+  s.closePath();
+  if(holeR>0){ const h = new THREE.Path(); h.absarc(0,0,holeR,0,Math.PI*2,true); s.holes.push(h); }
+  const geo = new THREE.ExtrudeGeometry(s, { depth:thick, bevelEnabled:true, bevelThickness:.05, bevelSize:.05, bevelSegments:2, curveSegments:8 });
+  geo.rotateX(-Math.PI/2);
+  return geo;
+}
+
+function cyl(rt, rb, h, seg=64){ const g = new THREE.CylinderGeometry(rt, rb, h, seg); return g; }
+
+function ring(r, tube, seg=96, tseg=10){ return new THREE.TorusGeometry(r, tube, tseg, seg); }
+
+function screwGeo(){
+  const g = new THREE.Group();
+  const head = new THREE.Mesh(cyl(.62,.72,.26,32), M.blued);
+  head.position.y = .13; g.add(head);
+  const shaft = new THREE.Mesh(cyl(.26,.26,1.1,16), M.blued);
+  shaft.position.y = -.55; g.add(shaft);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(1.24,.09,.17), new THREE.MeshStandardMaterial({color:'#0b1220', roughness:.7, metalness:.3}));
+  slot.position.y = .26; g.add(slot);
+  g.traverse(o=>{ if(o.isMesh){o.castShadow=true; o.receiveShadow=true;} });
+  return g;
+}
+
+function jewelSet(r=.62){
+  const g = new THREE.Group();
+  const ruby = new THREE.Mesh(cyl(r,r*.86,.22,24), M.ruby); ruby.position.y = .11; g.add(ruby);
+  const chaton = new THREE.Mesh(new THREE.TorusGeometry(r*1.24, .065, 8, 32), M.steel); chaton.rotation.x = Math.PI/2; chaton.position.y = .05; g.add(chaton);
+  const seat = new THREE.Mesh(cyl(r*1.2,r*1.2,.1,24), M.bridge); seat.position.y = .0; g.add(seat);
+  g.traverse(o=>{ if(o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+/* bridge from polygon (x,z) points, extruded up */
+function bridgeShape(pts, thick=.42, fillet=1.6, bevel=.09){
+  const s = new THREE.Shape();
+  const n = pts.length;
+  const V = pts.map(p=>new THREE.Vector2(p[0],p[1]));
+  for(let i=0;i<n;i++){
+    const cur = V[i], prev = V[(i-1+n)%n], next = V[(i+1)%n];
+    const v1 = prev.clone().sub(cur), v2 = next.clone().sub(cur);
+    const r = Math.min(fillet, v1.length()*.45, v2.length()*.45);
+    const p1 = cur.clone().add(v1.clone().normalize().multiplyScalar(r));
+    const p2 = cur.clone().add(v2.clone().normalize().multiplyScalar(r));
+    if(i===0) s.moveTo(p1.x,p1.y); else s.lineTo(p1.x,p1.y);
+    s.quadraticCurveTo(cur.x,cur.y,p2.x,p2.y);
+  }
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth:thick, bevelEnabled:true, bevelThickness:bevel, bevelSize:bevel, bevelSegments:2, curveSegments:10 });
+  geo.rotateX(-Math.PI/2);
+  return geo;
+}
+
+/* ------------------------------------------------------------ scene content */
+const root = new THREE.Group(); scene.add(root);
+
+/* part registry for the timeline */
+const TL = [];
+function reg(obj, t0, dur=0.9, opt={}){
+  obj.userData.base = obj.position.clone();
+  obj.userData.baseY = obj.rotation.y;
+  TL.push({ obj, t0, dur, drop: opt.drop ?? 26, spin: opt.spin ?? 0, sweep: opt.sweep || null });
+  return obj;
+}
+function add(obj, parent=root){ parent.add(obj); return obj; }
+
+/* ---- mainplate ---- */
+const mainplate = new THREE.Group();
+{
+  const body = new THREE.Mesh(cyl(18.3,18.3,1.25,120), M.plate);
+  body.position.y = -.62; body.castShadow = body.receiveShadow = true; mainplate.add(body);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(18.15,.14,8,140), M.steelSoft);
+  rim.rotation.x = Math.PI/2; rim.position.y = .02; rim.castShadow = true; mainplate.add(rim);
+  // jewel seats + pivot holes around the plate
+  [[-6.2,3.6],[0,0],[5.4,-2.4],[-9.2,1.2],[7.6,4.6],[-2.4,-7.4],[10.4,-1.2]].forEach(([x,z])=>{
+    const hole = new THREE.Mesh(cyl(.42,.42,1.4,16), new THREE.MeshStandardMaterial({color:'#3a4043', roughness:.8, metalness:.4}));
+    hole.position.set(x,-.45,z); mainplate.add(hole);
+  });
+  // ratchet-click stud, balance stud, etc handled by parts
+}
+add(mainplate);
+
+/* ---- barrel ---- */
+const barrel = new THREE.Group();
+{
+  const drum = new THREE.Mesh(gearGeo(6.25,5.85,78,2.35,.9), M.steelSoft);
+  drum.position.y = .18; drum.castShadow = drum.receiveShadow = true; barrel.add(drum);
+  const lid = new THREE.Mesh(cyl(5.95,5.95,.16,64), M.steel);
+  lid.position.y = 2.6; lid.castShadow = true; barrel.add(lid);
+  const arbor = new THREE.Mesh(cyl(.85,.85,3.4,24), M.steel);
+  arbor.position.y = 1.5; barrel.add(arbor);
+  const groove = new THREE.Mesh(new THREE.TorusGeometry(4.5,.06,6,80), M.steel);
+  groove.rotation.x = Math.PI/2; groove.position.y = 2.59; barrel.add(groove);
+  barrel.position.set(-6.2, 0, 3.6);
+}
+add(barrel); reg(barrel, .5, 1.1, { drop:24, spin: 1.2 });
+
+/* ---- ratchet wheel (on barrel) ---- */
+const ratchet = new THREE.Group();
+{
+  const w = new THREE.Mesh(gearGeo(5.15,4.55,64,.34,.8,.5), M.steel);
+  w.position.y = .05; w.castShadow = true; ratchet.add(w);
+  const boss = new THREE.Mesh(cyl(1.1,1.1,.5,32), M.steel); boss.position.y = .34; ratchet.add(boss);
+  ratchet.position.set(-6.2, 2.62, 3.6);
+}
+add(ratchet); reg(ratchet, 1.35, .9, { drop:28, spin:-.9 });
+
+/* ---- crown wheel + click ---- */
+const crownWheel = new THREE.Group();
+{
+  const w = new THREE.Mesh(gearGeo(3.3,2.75,26,.42,.55,.42), M.steel);
+  w.position.y = .05; w.castShadow = true; crownWheel.add(w);
+  const boss = new THREE.Mesh(cyl(.75,.75,.5,24), M.steel); boss.position.y = .38; crownWheel.add(boss);
+  crownWheel.position.set(3.2, 2.62, -7.4);
+}
+add(crownWheel); reg(crownWheel, 1.95, .85, { drop:28, spin:.8 });
+
+const click = new THREE.Group();
+{
+  const lever = new THREE.Mesh(new THREE.BoxGeometry(3.5,.3,.9), M.steelSoft);
+  lever.position.set(1.2,.15,0); lever.castShadow = true; click.add(lever);
+  const nub = new THREE.Mesh(cyl(.42,.42,.5,16), M.steel); nub.position.set(2.9,.3,0); click.add(nub);
+  click.position.set(3.6, 2.9, -3.4);
+}
+add(click); reg(click, 2.25, .8, { drop:26, spin:.6 });
+
+/* ---- wheel train ---- */
+function wheel(rOut, rRoot, teeth, thick, arborH, pinionR){
+  const g = new THREE.Group();
+  const disc = new THREE.Mesh(gearGeo(rOut, rRoot, teeth, thick, .42, .3), M.steel);
+  disc.position.y = arborH - thick; disc.castShadow = true; g.add(disc);
+  const arbor = new THREE.Mesh(cyl(.34,.34,arborH+1.5,16), M.steel);
+  arbor.position.y = (arborH+1.5)/2 - 1.1; arbor.castShadow = true; g.add(arbor);
+  const pin = new THREE.Mesh(gearGeo(pinionR, pinionR*.72, 10, 1.1, .18, .35), M.steel);
+  pin.position.y = 0; pin.castShadow = true; g.add(pin);
+  return g;
+}
+const centerWheel = wheel(4.86, 4.36, 64, .22, 1.55, .62);
+centerWheel.position.set(-.4, .1, -.6); add(centerWheel); reg(centerWheel, 2.6, .85, { drop:26, spin:-.7 });
+
+const thirdWheel = wheel(3.92, 3.46, 54, .22, 1.5, .58);
+thirdWheel.position.set(6.1, .1, -2.6); add(thirdWheel); reg(thirdWheel, 3.05, .85, { drop:26, spin:.8 });
+
+const fourthWheel = wheel(3.55, 3.1, 48, .2, 1.9, .55);
+fourthWheel.position.set(-9.3, .1, 1.1); add(fourthWheel); reg(fourthWheel, 3.5, .85, { drop:26, spin:-.9 });
+
+const escapeWheel = new THREE.Group();
+{
+  const disc = new THREE.Mesh(gearGeo(2.45, 1.95, 15, .2, .34, .55), M.steel);
+  disc.position.y = 1.5; disc.castShadow = true; escapeWheel.add(disc);
+  const arbor = new THREE.Mesh(cyl(.28,.28,2.4,14), M.steel); arbor.position.y = .35; escapeWheel.add(arbor);
+  escapeWheel.position.set(-3.0, .1, 6.2);
+}
+add(escapeWheel); reg(escapeWheel, 3.95, .85, { drop:24, spin:1.1 });
+
+/* ---- pallet fork ---- */
+const pallet = new THREE.Group();
+{
+  const s = new THREE.Shape();
+  s.moveTo(-.35,-1.2); s.lineTo(-1.55,-2.6); s.lineTo(-1.9,-2.2); s.lineTo(-.9,-.9);
+  s.lineTo(-.9,1.3); s.lineTo(-1.75,2.1); s.lineTo(-1.45,2.6); s.lineTo(0,1.9);
+  s.lineTo(1.45,2.6); s.lineTo(1.75,2.1); s.lineTo(.9,1.3); s.lineTo(.9,-.9);
+  s.lineTo(1.9,-2.2); s.lineTo(1.55,-2.6); s.lineTo(.35,-1.2);
+  s.closePath();
+  const fork = new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:2}), M.steel);
+  fork.rotation.x = -Math.PI/2; fork.position.y = 1.86; fork.castShadow = true; pallet.add(fork);
+  const arbor = new THREE.Mesh(cyl(.26,.26,2.4,14), M.steel); arbor.position.y = .8; pallet.add(arbor);
+  [2.2,-2.2].forEach(zz=>{
+    const stone = new THREE.Mesh(new THREE.BoxGeometry(.5,.14,.55), M.ruby);
+    stone.position.set(0, 1.95, zz*.92); pallet.add(stone);
+  });
+  pallet.position.set(-.6, .1, 4.4);
+}
+add(pallet); reg(pallet, 4.4, .85, { drop:24, spin:-.5 });
+
+/* ---- balance + hairspring ---- */
+const balance = new THREE.Group();
+{
+  const rim = new THREE.Mesh(ring(5.3,.34,120,10), M.steelSoft);
+  rim.rotation.x = Math.PI/2; rim.position.y = 1.5; rim.castShadow = true; balance.add(rim);
+  for(let i=0;i<3;i++){
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(5.0,.2,.44), M.steelSoft);
+    spoke.rotation.y = i*Math.PI/3; spoke.position.y = 1.5; spoke.castShadow = true; balance.add(spoke);
+  }
+  const staff = new THREE.Mesh(cyl(.32,.32,3.4,16), M.steel); staff.position.y = 1.2; balance.add(staff);
+  const roller = new THREE.Mesh(cyl(1.05,1.05,.14,24), M.steel); roller.position.y = .42; balance.add(roller);
+  const impulse = new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.7), M.ruby); impulse.position.set(0,.42,.82); balance.add(impulse);
+  // hairspring
+  const pts = [];
+  for(let i=0;i<=260;i++){
+    const a = i/260 * Math.PI*2*13;
+    const r = .95 + (i/260)*2.35;
+    pts.push(new THREE.Vector3(Math.cos(a)*r, 1.72, Math.sin(a)*r));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const spring = new THREE.Mesh(new THREE.TubeGeometry(curve, 420, .045, 5, false), M.steel);
+  spring.castShadow = true; balance.add(spring);
+  balance.position.set(-2.2, .1, -6.0);
+}
+add(balance); reg(balance, 4.85, 1.0, { drop:26, spin:.4 });
+
+/* ---- bridges ---- */
+function bridge(pts, y, thick=.44){
+  const m = new THREE.Mesh(bridgeShape(pts, thick), M.bridge);
+  m.position.y = y; m.castShadow = m.receiveShadow = true;
+  return m;
+}
+const barrelBridge = new THREE.Group();
+{
+  barrelBridge.add(bridge([[-17.2,-9.6],[-9.0,-11.2],[-1.2,-9.0],[.4,-3.0],[-2.4,3.2],[-9.0,5.6],[-16.4,4.2],[-17.6,-2.2]], 3.0));
+  bubble(barrelBridge, -6.2, 3.6, 3.4);   // raise over barrel
+  bubble(barrelBridge, -13.4, -1.2, .0);
+}
+function bubble(parent, x, z, y){
+  const b = new THREE.Mesh(cyl(2.2,2.35,.5,48), M.bridge);
+  b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; parent.add(b);
+}
+add(barrelBridge); reg(barrelBridge, 5.8, 1.1, { drop:30, spin:.2 });
+
+const trainBridge = new THREE.Group();
+{
+  trainBridge.add(bridge([[-3.4,7.9],[3.4,8.6],[8.4,5.2],[8.9,-1.4],[4.4,-4.6],[-1.6,-3.4],[-3.2,1.2]], 3.0));
+}
+add(trainBridge); reg(trainBridge, 6.6, 1.05, { drop:30, spin:-.2 });
+
+const palletBridge = new THREE.Group();
+{
+  palletBridge.add(bridge([[-4.4,2.9],[-.2,3.6],[2.4,2.2],[2.0,.2],[-2.6,-.2],[-4.6,1.0]], 2.55, .34));
+}
+add(palletBridge); reg(palletBridge, 7.4, .9, { drop:28, spin:.3 });
+
+const balanceCock = new THREE.Group();
+{
+  balanceCock.add(bridge([[-4.6,-3.4],[1.2,-4.4],[4.2,-7.2],[2.6,-10.4],[-2.4,-10.6],[-5.0,-7.4]], 3.1));
+}
+add(balanceCock); reg(balanceCock, 8.1, .95, { drop:30, spin:.25 });
+
+/* ---- jewels on bridges ---- */
+[[-6.2,3.6,3.45],[-9.3,1.1,3.45],[6.1,-2.6,3.45],[-2.2,-6.0,3.55],[-.6,4.4,2.9]].forEach(([x,z,y])=>{
+  const j = jewelSet(.62); j.position.set(x, y, z); root.add(j);
+});
+
+/* ---- screws ---- */
+const screwSpots = [
+  [-14.9,-8.2,3.4],[-2.4,-8.4,3.4],[-15.9,2.6,3.4],
+  [6.4,6.6,3.4],[8.0,-.4,3.4],[-.6,7.6,3.4],
+  [-3.6,1.8,2.9],[2.0,-8.9,3.45],
+  [-6.2,3.6,3.0],[3.2,-7.4,3.0]
+];
+const screws = screwSpots.map(([x,z,y],i)=>{
+  const s = screwGeo(); s.position.set(x,y,z);
+  add(s); reg(s, 8.9 + i*.13, .75, { drop:22, spin: Math.PI*2*1.5 });
+  return s;
+});
+
+/* ---- dial + hands (final flourish) ---- */
+const dialGroup = new THREE.Group();
+{
+  const dialTex = () => canvasTex(2048,2048,(g,w,h)=>{
+    const c = w/2;
+    g.fillStyle = P().surface; g.beginPath(); g.arc(c,c,c,0,7); g.fill();
+    // minute track
+    g.strokeStyle = P().fg;
+    for(let i=0;i<60;i++){
+      const a = i/60*Math.PI*2 - Math.PI/2;
+      const long = i%5===0;
+      g.globalAlpha = long ? .98 : .66;
+      g.lineWidth = long ? 9 : 4;
+      const r1 = c*0.945, r2 = c*(long?0.905:0.925);
+      g.beginPath();
+      g.moveTo(c+Math.cos(a)*r1, c+Math.sin(a)*r1);
+      g.lineTo(c+Math.cos(a)*r2, c+Math.sin(a)*r2);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.fillStyle = P().fg;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for(let hr=1; hr<=12; hr++){
+      const a = hr/12*Math.PI*2 - Math.PI/2;
+      const r = c*0.80;
+      g.font = `600 ${c*0.105}px Helvetica, Arial`;
+      g.fillText(String(hr), c+Math.cos(a)*r, c+Math.sin(a)*r);
+    }
+    g.font = `600 ${c*0.062}px Helvetica, Arial`;
+    g.fillText('M E R I D I A N', c, c*0.72);
+    g.globalAlpha = .72;
+    g.font = `400 ${c*0.032}px Helvetica, Arial`;
+    g.fillText('MANUAL WIND · 50 M', c, c*0.80);
+    g.globalAlpha = 1;
+  });
+  const tex = dialTex();
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(18.15,18.15,.34,120), M.dial);
+  face.position.y = 3.86; face.castShadow = face.receiveShadow = true; dialGroup.add(face);
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(18.1,120), new THREE.MeshStandardMaterial({ map:tex, roughness:.62, metalness:.1, envMapIntensity:.4 }));
+  cap.rotation.x = -Math.PI/2; cap.position.y = 4.035; dialGroup.add(cap);
+  dialGroup.userData.cap = cap; dialGroup.userData.tex = dialTex;
+}
+add(dialGroup); reg(dialGroup, 10.4, 1.2, { drop:34 });
+dialGroup.visible = false;
+
+const hands = new THREE.Group();
+{
+  const mk = (len, w0, w1, y, mat, tip)=>{
+    const s = new THREE.Shape();
+    s.moveTo(-w0,0); s.lineTo(-w1*.35, -len*.86); s.lineTo(0,-len); s.lineTo(w1*.35,-len*.86); s.lineTo(w0,0); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1});
+    g.rotateX(Math.PI/2); g.translate(0,.12,0);
+    const m = new THREE.Mesh(g, mat);
+    m.position.y = y; m.name = 'hand'+len; m.castShadow = true; return m;
+  };
+  const hour = mk(10.2, .78, .5, 4.2, M.hand);
+  const minute = mk(15.4, .52, .34, 4.32, M.hand);
+  const second = new THREE.Mesh(new THREE.BoxGeometry(.16,.1,17.2), M.accent);
+  second.position.set(0,4.44,-3.4); second.castShadow = true;
+  const pin = new THREE.Mesh(cyl(.55,.55,.9,24), M.hand); pin.position.y = 4.3;
+  hands.add(hour, minute, second, pin);
+  hour.rotation.y = 0; minute.rotation.y = 0; second.rotation.y = 0;
+  hands.userData.hour = hour; hands.userData.minute = minute; hands.userData.second = second;
+}
+add(hands); reg(hands, 11.1, 1.2, { drop:30 });
+hands.visible = false;
+
+/* ---- case ring (holds the movement, closes at the end) ---- */
+const caseRing = new THREE.Group();
+{
+  const pts = [];
+  const prof = [[18.3,-2.4],[20.3,-2.1],[21.0,-0.7],[21.0,2.0],[20.5,3.3],[19.4,4.05],[18.6,4.3],[18.15,4.3],[18.15,3.3],[18.3,-2.4]];
+  prof.forEach(([r,y])=>pts.push(new THREE.Vector2(r,y)));
+  const geo = new THREE.LatheGeometry(pts, 120);
+  const m = new THREE.Mesh(geo, M.case); m.castShadow = m.receiveShadow = true; caseRing.add(m);
+
+  /* lugs only: the case stays a movement carrier, not a bracelet */
+  for (const sz of [1,-1]){
+    const lug = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.6, 7.4), M.case);
+    lug.position.set(0, 1.2, sz*20.2); lug.castShadow = true; caseRing.add(lug);
+  }
+}
+add(caseRing); reg(caseRing, 12.6, 1.1, { drop:34 });
+caseRing.visible = false;
+
+/* ---- sapphire crystal ---- */
+const crystal = new THREE.Group();
+{
+  const g = new THREE.Mesh(new THREE.CylinderGeometry(18.0,18.0,.42,120), M.glass);
+  g.position.y = 4.62; crystal.add(g);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(18.0,.09,8,120), M.case);
+  rim.rotation.x = Math.PI/2; rim.position.y = 4.42; crystal.add(rim);
+}
+add(crystal); reg(crystal, 13.5, .9, { drop:30 });
+crystal.visible = false;
+
+/* all parts cast and receive */
+root.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+
+/* ------------------------------------------------------------------- camera */
+const camState = { angle: 0.72, dist: 61, height: 41 };
+function placeCamera(t){
+  const u = t <= 16 ? t : 32 - t;
+  const k = Math.min(1, u/16);
+  const angle = camState.angle + k*0.42;
+  const dist = camState.dist - k*7;
+  const h = camState.height - k*6;
+  camera.position.set(Math.cos(angle)*dist, h, Math.sin(angle)*dist);
+  camera.lookAt(target);
+}
+function resize(){
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize);
+
+/* ----------------------------------------------------------------- timeline */
+const LOOP = 32;
+const easeOut = x => 1 - Math.pow(1-x, 3);
+let clock = 0;
+let fixT = null;
+
+const PHASES = [
+  { t:0.0,  name:'ПЛАТИНА',          part:'ОСНОВАНИЕ' },
+  { t:1.35, name:'БАРАБАН',          part:'ХРАПОВИК + СОБАЧКА' },
+  { t:2.6,  name:'КОЛЁСНАЯ ПЕРЕДАЧА', part:'ЦЕНТРАЛЬНОЕ · ТРЕТЬЕ · СЕКУНДНОЕ' },
+  { t:3.95, name:'СПУСК',            part:'АНКЕРНОЕ КОЛЕСО · ВИЛКА' },
+  { t:4.85, name:'БАЛАНС',           part:'ВОЛОСОК · 18 000 A/H' },
+  { t:5.8,  name:'МОСТЫ',            part:'БАРАБАННЫЙ · ТРИБОВ · ВИЛКИ' },
+  { t:8.1,  name:'КОК БАЛАНСА',      part:'ВИНТЫ · КАМНИ' },
+  { t:8.9,  name:'ВИНТЫ',            part:'ЗАКРУТКА' },
+  { t:10.4, name:'ЦИФЕРБЛАТ',        part:'ПЕЧАТЬ · СТРЕЛКИ' },
+  { t:12.6, name:'КОРПУС',           part:'Ti-6AL-4V' },
+];
+
+function applyTimeline(t){
+  const u = t <= 16 ? t : 32 - t;
+  let active = PHASES[0];
+  for(const ph of PHASES) if(u >= ph.t - .01) active = ph;
+  for(const it of TL){
+    const p = Math.min(1, Math.max(0, (u - it.t0) / it.dur));
+    const e = easeOut(p);
+    it.obj.visible = p > 0.0001;
+    it.obj.position.y = it.obj.userData.base.y + (1 - e) * it.drop;
+    it.obj.rotation.y = it.obj.userData.baseY + (1 - e) * it.spin;
+    it.obj.traverse(o=>{ if(o.isMesh){ o.castShadow = p > .2; } });
+  }
+  // hands sweep into 10:10 as they land
+  if(hands.visible){
+    const p = Math.min(1, Math.max(0, (u - 11.1)/1.2));
+    hands.userData.hour.rotation.y   = -THREE.MathUtils.degToRad(305) * (1 - easeOut(p)) + THREE.MathUtils.degToRad(55);
+    hands.userData.minute.rotation.y = -THREE.MathUtils.degToRad(320) * (1 - easeOut(p)) - THREE.MathUtils.degToRad(60);
+    hands.userData.second.rotation.y = -THREE.MathUtils.degToRad(520) * (1 - easeOut(p));
+  }
+  // travelling spin of the train while it settles
+  const spin = (u - 3.0) * 0.6;
+  if(centerWheel.visible) centerWheel.rotation.y = -spin*1.0;
+  if(thirdWheel.visible)  thirdWheel.rotation.y  =  spin*1.4;
+  if(fourthWheel.visible) fourthWheel.rotation.y = -spin*1.9;
+  if(escapeWheel.visible) escapeWheel.rotation.y =  spin*2.4;
+  if(balance.visible){
+    const osc = Math.sin(u*22) * 0.42 * Math.min(1, Math.max(0,(u-5.4)/1.2));
+    balance.rotation.y = osc;
+  }
+  document.getElementById('phase').textContent = t > 16.2 ? 'РАЗБОРКА' : 'СБОРКА';
+  document.getElementById('part').textContent = active.name;
+  return u;
+}
+
+/* ---------------------------------------------------------------------- UI */
+const swEl = document.getElementById('sw');
+Object.keys(PALETTES).forEach(k=>{
+  const b = document.createElement('button'); b.className='dot'; b.title = k;
+  b.style.background = PALETTES[k].acc; b.onclick = ()=> setPalette(k);
+  swEl.appendChild(b);
+});
+
+const CARDS = [
+  { k:'instrument', name:'Инструмент', why:'Холодный графит и оранжевый, как метка на инструменте.',
+    brk:'На слабых экранах оранжевый уходит в кирпич, а графит сливается с фоном.' },
+  { k:'precision', name:'Холодная точность', why:'Титановая синь и циан: цвет инженерной документации.',
+    brk:'Циан и металл слишком близки по светлоте — тонкие подписи теряются.' },
+  { k:'warmmetal', name:'Тёплый металл', why:'Тёплый пепел и олива: механика, а не украшение.',
+    brk:'На тёплом свете в кадре олива становится грязной.' },
+];
+const ROLE = ['фон','поверхность','металл','текст','акцент'];
+const cardsEl = document.getElementById('cards') || { appendChild(){}, querySelectorAll(){ return []; }, addEventListener(){} };
+CARDS.forEach(c=>{
+  const p = PALETTES[c.k];
+  const vals = [p.bg, p.surface, p.metal, p.fg, p.acc];
+  const el = document.createElement('article'); el.className='card';
+  el.innerHTML = '<h3>'+c.name+'</h3>'+
+    '<div class="sw">'+vals.map(v=>'<div style="background:'+v+'"></div>').join('')+'</div>'+
+    '<div class="hex">'+vals.map((v,i)=>'<em>'+ROLE[i]+'</em><span>'+v.toUpperCase()+'</span>').join('')+'</div>'+
+    '<div class="ratio">текст '+ (c.k==='instrument'?'15,6:1':(c.k==='precision'?'16,4:1':'15,9:1')) +
+      ' · поверхность '+ (c.k==='instrument'?'1,56:1':(c.k==='precision'?'1,55:1':'1,61:1')) +'</div>'+
+    '<p class="why">'+c.why+'</p><p>Ломается: '+c.brk+'</p>'+
+    '<button class="mono" data-pal="'+c.k+'" style="align-self:flex-start;margin-top:auto;color:var(--fg);'+
+      'background:none;border:1px solid rgba(255,255,255,.2);padding:8px 12px;cursor:pointer;letter-spacing:.16em">Примерить</button>';
+  cardsEl.appendChild(el);
+});
+cardsEl.addEventListener('click', e=>{
+  const b = e.target.closest('[data-pal]'); if(!b) return;
+  setPalette(b.dataset.pal);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+function setPalette(k){
+  PAL = k;
+  const p = P();
+  if (M.case) M.case.color.set(p.metal);
+  if (M.dial) M.dial.color.set(p.surface);
+  if (M.accent) M.accent.color.set(p.acc);
+  if (M.hand) M.hand.color.set(p.fg);
+  if (M.print) M.print.color.set(p.fg);
+  const cap = dialGroup.userData.cap;
+  if (cap && dialGroup.userData.tex){
+    cap.material.map = dialGroup.userData.tex();
+    cap.material.needsUpdate = true;
+  }
+  const r = document.documentElement.style;
+  r.setProperty('--acc', p.acc);          // light theme: only the accent is palette-driven
+  document.body.style.background = p.bg;
+  document.querySelectorAll('.dot').forEach(d=>{
+    d.style.outline = (d.title===k) ? '2px solid '+p.fg : 'none';
+    d.style.outlineOffset = '2px';
+  });
+}
+
+/* ------------------------------------------------------------ explode model */
+// creation order is fixed: 0-9 train, 10-13 bridges, 14-23 screws, 24 dial, 25 hands, 26 case, 27 crystal
+const N = TL.length;
+const parts = TL.map((it,i)=>{
+  let off;
+  if (i < 10) off = 8;
+  else if (i < 14) off = 19;
+  else if (i < 24) off = 26;
+  else if (i === 24) off = 35;
+  else if (i === 25) off = 44;
+  else if (i === 26) off = -4;
+  else off = 48;
+  return {
+    obj: it.obj,
+    base: it.obj.userData.base.clone(),
+    baseY: it.obj.userData.baseY,
+    off,
+    yaw: (i % 2 ? 1 : -1) * 0.16,
+    stag: i < 10 ? 0.02 : (i < 26 ? 0.12 : 0.18)
+  };
+});
+TL.forEach(t=>{ t.obj.visible = true; });
+
+const easeInOut = x => x<.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2;
+const clamp01 = x => Math.min(1, Math.max(0, x));
+
+let rawE = 0, smoothE = 0, lastT = performance.now(), lastRaw = -1, lastRawAt = 0;
+const CLEAN = Q.has('clean');
+const FIXED_E = Q.has('e') ? Math.min(1, Math.max(0, parseFloat(Q.get('e')) || 0)) : null;
+if (CLEAN) document.body.classList.add('clean');
+
+function applyExplode(e){
+  for (const p of parts){
+    const k = easeInOut(clamp01((e - p.stag) / (1 - p.stag)));
+    p.obj.position.y = p.base.y + k * p.off;
+    p.obj.rotation.y = p.baseY + k * p.yaw;
+  }
+  hands.userData.hour.rotation.y   = THREE.MathUtils.degToRad(55);
+  hands.userData.minute.rotation.y = -THREE.MathUtils.degToRad(60);
+  hands.userData.second.rotation.y = -THREE.MathUtils.degToRad(20);
+  root.rotation.y = (1 - e) * Math.sin(performance.now()*0.00018) * .10;
+  root.rotation.x = e * -0.05;
+  root.rotation.z = -e * Math.PI * 0.46;   // tip the stack sideways like the reference film
+}
+
+/* ------------------------------------------------------------------- camera */
+function frameCamera(e){
+  const angle = .62 + e * .46;
+  const dist  = 82 + e * 78;
+  const h     = 40 - e * 26;
+  target.set(-6 * e, 4 - 7 * e, 0);
+  camera.position.set(Math.cos(angle)*dist, h, Math.sin(angle)*dist);
+  camera.lookAt(target);
+}
+
+/* ---------------------------------------------------------------------- UI */
+const pin = document.getElementById('pin');
+const bar = document.getElementById('pinBar');
+const pct = document.getElementById('pinPct');
+const layerEls = [...document.querySelectorAll('#layers div')];
+
+function pinProgress(){
+  const r = pin.getBoundingClientRect();
+  const span = pin.offsetHeight - innerHeight;
+  return span > 0 ? clamp01(-r.top / span) : 0;
+}
+
+function loop(){
+  const now = performance.now();
+  const dt = Math.min(64, now - lastT); lastT = now;
+  if (FIXED_E !== null){
+    smoothE = FIXED_E;
+    applyExplode(FIXED_E);
+    frameCamera(FIXED_E);
+    bar.style.width = pct.textContent = '';
+    renderer.render(scene, camera);
+    document.documentElement.dataset.ready = '1';
+    requestAnimationFrame(loop);
+    return;                     // static frame: redraw every tick, ignore scroll
+  }
+  rawE = pinProgress();
+  if (rawE !== lastRaw){ lastRaw = rawE; lastRawAt = now; }
+  // inertia: exponential smoothing, frame-rate independent
+  smoothE = rawE;   // no easing: the frame follows the scroll bar 1:1 and stops the moment you stop
+
+
+  if (!window.__filmReady){ applyExplode(smoothE); frameCamera(smoothE); }
+
+  bar.style.width = (smoothE*100).toFixed(1) + '%';
+  pct.textContent = Math.round(smoothE*100) + '%';
+  const lvl = Math.min(5, Math.floor(smoothE * 5.999));
+  layerEls.forEach(el=> el.classList.toggle('on', +el.dataset.k === 5 - lvl));
+
+  if (!window.__filmReady) renderer.render(scene, camera);
+  else drawFrame(Math.round(smoothE * (NFRAMES - 1)));
+  requestAnimationFrame(loop);
+}
+
+/* reveals */
+const rvTargets = document.querySelectorAll('#concept .two, #concept .facts, #specs .rows, #pal .lead, #pal .cards, .foot .cta, .foot .row2, .foot .grid4, .foot .cred');
+rvTargets.forEach(el=> el.classList.add('rv'));
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+}, {threshold:.16});
+rvTargets.forEach(el=> io.observe(el));
+
+/* header: hide while scrolling down, fade over the footer */
+const header = document.querySelector('.top');
+let lastY = 0;
+addEventListener('scroll', ()=>{
+  const y = scrollY;
+  const nearFoot = y + innerHeight > document.body.scrollHeight - innerHeight*0.6;
+  header.style.opacity = nearFoot ? '0' : '1';
+  if (y > lastY + 2 && y > innerHeight*0.6) header.classList.add('hide');
+  if (y < lastY - 2) header.classList.remove('hide');
+  lastY = y;
+}, {passive:true});
+
+setPalette(PAL);
+renderer.compile(scene, camera);
+applyExplode(0);
+frameCamera(0);
+loop();
+requestAnimationFrame(()=>{ document.documentElement.dataset.ready='1'; });
+</script>
+</body>
+</html>
