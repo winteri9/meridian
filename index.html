@@ -335,7 +335,7 @@ const NFRAMES = 145;
 const HIDPI = (devicePixelRatio || 1) >= 1.25;
 const SET = HIDPI ? 'seq-film-2k' : 'seq-film-1x';
 const FRAME_W = HIDPI ? 2560 : 1280, FRAME_H = HIDPI ? 1326 : 662;
-const CROP_Y = 152, CROP_H = 452;   // drop the burned-in step caption and the generator watermark
+const CROP_Y = 150, CROP_H = 436, F_SRC_H = 662;   // drop caption strip and watermark strip
 const frames = new Array(NFRAMES);
 let framesLoaded = 0, lastDrawn = -1;
 
@@ -390,6 +390,9 @@ function drawFrame(i, force){
   fctx.fillStyle = '#F2F0EB';
   fctx.fillRect(0, 0, cw, ch);
   fctx.globalCompositeOperation = 'source-over';
+  // the source draws an opaque step-caption chip here; reproduce its footprint
+  fctx.fillStyle = '#F2F0EB';
+  fctx.fillRect(dx + 148 * scale, dy + 44 * scale, 270 * scale, 104 * scale);
   lastDrawn = i;
 }
 
