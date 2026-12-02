@@ -416,15 +416,7 @@ function drawFrame(i, force){
   fctx.filter = 'contrast(1.06) saturate(.97)';
   fctx.drawImage(img, dx, dy, dw, dh);
   fctx.filter = 'none';
-  // the source has an opaque step-caption chip burned in at 156,57 -> 394,129 of 1280x662.
-  // cover exactly that footprint in pure white, before the tint, so the multiply below brings
-  // the patch to the same paper tone as the rest of the frame - no seam, no visible box
-  fctx.fillStyle = '#FFFFFF';
-  const cx0 = dx + 155 * scale, cy0 = dy + 56 * scale;
-  const cw0 = 241 * scale, ch0 = 75 * scale, cr0 = 17 * scale;
-  fctx.beginPath();
-  if (fctx.roundRect) fctx.roundRect(cx0, cy0, cw0, ch0, cr0); else fctx.rect(cx0, cy0, cw0, ch0);
-  fctx.fill();
+  // the built-in step caption stays as it is in the footage - nothing is painted over it
   // lift the studio white onto the page paper so the plate has no visible edges
   fctx.globalCompositeOperation = 'multiply';
   fctx.fillStyle = '#F2F0EB';
