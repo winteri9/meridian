@@ -17,10 +17,7 @@
   body.clean .top, body.clean #hero, body.clean .solid, body.clean .foot, body.clean #pin .sticky{display:none!important}
   body.clean{overflow:hidden}
   body.clean #stage{position:fixed;inset:0;width:100vw;height:100vh}
-  #stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
-    width:min(64vw,940px);aspect-ratio:1280/662;z-index:0;overflow:hidden;
-    border-radius:16px;background:#F2F0EB;border:1px solid rgba(16,18,20,.10);clip-path:inset(0 round 16px);
-    box-shadow:0 30px 70px rgba(16,18,20,.10)}
+  #stage{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
   /* print grain over the footage: hides upscale mush, reads as paper */
   #stage::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.055;
     mix-blend-mode:multiply;border-radius:inherit;
@@ -149,8 +146,7 @@
     .row{grid-template-columns:1fr;gap:6px}
     .row span:last-child{text-align:left}
     #hero h1{font-size:clamp(30px,8.4vw,52px);padding:0 16px;margin-bottom:10px}
-    #stage{width:100vw;top:26%;border-radius:0;border-left:0;border-right:0}
-  #hero{justify-content:flex-start;padding-top:38vh}
+    #hero{justify-content:flex-start;padding-top:38vh}
     #hero .bottom{display:block;padding:22px 16px 0;margin-top:0}
     #hero .bottom p{max-width:100%}
     #hero .bottom .scrollhint{margin-top:18px}
@@ -159,8 +155,7 @@
     .foot .grid4{grid-template-columns:1fr 1fr}
   }
   @media (max-width:560px){
-    #stage{width:100vw;top:24%}
-    #hero h1{font-size:clamp(30px,9.6vw,44px)}
+      #hero h1{font-size:clamp(30px,9.6vw,44px)}
     #hero .bottom{padding-top:12px}
     #pin .layers div{font-size:10px;gap:8px}
   }
