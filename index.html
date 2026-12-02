@@ -17,7 +17,7 @@
   body.clean .top, body.clean #hero, body.clean .solid, body.clean .foot, body.clean #pin .sticky{display:none!important}
   body.clean{overflow:hidden}
   body.clean #stage{position:fixed;inset:0;width:100vw;height:100vh}
-  #stage{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+  #stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(64vw,940px);aspect-ratio:1280/662;z-index:0;overflow:hidden;border-radius:16px;background:#F2F0EB;border:1px solid rgba(16,18,20,.10);box-shadow:0 30px 70px rgba(16,18,20,.10);clip-path:inset(0 round 16px)}
   /* print grain over the footage: hides upscale mush, reads as paper */
   #stage::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.055;
     mix-blend-mode:multiply;border-radius:inherit;
@@ -416,15 +416,20 @@ function drawFrame(i, force){
   fctx.filter = 'contrast(1.06) saturate(.97)';
   fctx.drawImage(img, dx, dy, dw, dh);
   fctx.filter = 'none';
-  // paint out the burned-in step caption and the generator watermark
+  // the source has an opaque step-caption chip burned in at 156,57 -> 394,129 of 1280x662.
+  // cover exactly that footprint in pure white, before the tint, so the multiply below brings
+  // the patch to the same paper tone as the rest of the frame - no seam, no visible box
+  fctx.fillStyle = '#FFFFFF';
+  const cx0 = dx + 155 * scale, cy0 = dy + 56 * scale;
+  const cw0 = 241 * scale, ch0 = 75 * scale, cr0 = 17 * scale;
+  fctx.beginPath();
+  if (fctx.roundRect) fctx.roundRect(cx0, cy0, cw0, ch0, cr0); else fctx.rect(cx0, cy0, cw0, ch0);
+  fctx.fill();
   // lift the studio white onto the page paper so the plate has no visible edges
   fctx.globalCompositeOperation = 'multiply';
   fctx.fillStyle = '#F2F0EB';
   fctx.fillRect(0, 0, cw, ch);
   fctx.globalCompositeOperation = 'source-over';
-  // the source draws an opaque step-caption chip here; reproduce its footprint
-  fctx.fillStyle = '#F2F0EB';
-  fctx.fillRect(dx + 148 * scale, dy + 44 * scale, 270 * scale, 104 * scale);
   lastDrawn = i;
 }
 
