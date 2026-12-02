@@ -418,11 +418,17 @@ function drawFrame(i, force){
   fctx.filter = 'none';
   // the footage has a black step caption burned in at 156,57 -> 394,129 (of 1280x662).
   // Cover it only where the watch is not near that corner: frames 0..19% and 59..100%.
-  const coverCaption = (i <= Math.round((NFRAMES - 1) * 0.19)) || (i >= Math.round((NFRAMES - 1) * 0.59));
-  if (coverCaption){
+  // two segments, two different chips in the footage:
+  //   0-19%   "1 · целиком"  -> 156,57  394,129
+  //   59-100% "2 · на детали" -> 148,33  424,115
+  const iEnd = NFRAMES - 1;
+  let cap = null;
+  if (i <= Math.round(iEnd * 0.19))      cap = [151, 52, 250, 84, 17];
+  else if (i >= Math.round(iEnd * 0.59)) cap = [146, 30, 282, 90, 18];
+  if (cap){
     fctx.fillStyle = '#FFFFFF';
-    const cx0 = dx + 155 * scale, cy0 = dy + 56 * scale;
-    const cw0 = 241 * scale, ch0 = 75 * scale, cr0 = 17 * scale;
+    const cx0 = dx + cap[0] * scale, cy0 = dy + cap[1] * scale;
+    const cw0 = cap[2] * scale, ch0 = cap[3] * scale, cr0 = cap[4] * scale;
     fctx.beginPath();
     if (fctx.roundRect) fctx.roundRect(cx0, cy0, cw0, ch0, cr0); else fctx.rect(cx0, cy0, cw0, ch0);
     fctx.fill();
