@@ -17,10 +17,17 @@
   body.clean .top, body.clean #hero, body.clean .solid, body.clean .foot, body.clean #pin .sticky{display:none!important}
   body.clean{overflow:hidden}
   body.clean #stage{position:fixed;inset:0;width:100vw;height:100vh}
-  #stage{position:fixed;inset:0;z-index:0;overflow:hidden}
+  #stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(74vw,1060px);aspect-ratio:1280/662;z-index:0;overflow:hidden;
+    border-radius:16px;background:#F2F0EB;border:1px solid rgba(16,18,20,.10);
+    box-shadow:0 30px 70px rgba(16,18,20,.10)}
+  /* print grain over the footage: hides upscale mush, reads as paper */
+  #stage::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.055;
+    mix-blend-mode:multiply;border-radius:inherit;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+    background-size:140px 140px}
   #stage canvas{position:absolute;inset:0;display:block}
-  #film2d{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:opacity}
-  #stage canvas:not(#film2d){transition:opacity .25s linear}
+  #film2d{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:opacity,filter}
   #pin .sticky::before{content:'';position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(10,12,14,.88) 0%,rgba(10,12,14,.45) 16%,
       rgba(10,12,14,0) 34%,rgba(10,12,14,0) 62%,rgba(10,12,14,.72) 86%,rgba(10,12,14,.92) 100%)}
@@ -141,7 +148,20 @@
     .grid4{grid-template-columns:1fr 1fr}
     .row{grid-template-columns:1fr;gap:6px}
     .row span:last-child{text-align:left}
-    #hero h1{font-size:clamp(40px,12vw,80px)}
+    #hero h1{font-size:clamp(34px,9.4vw,64px);padding:0 16px}
+    #stage{width:94vw;top:38%;aspect-ratio:4/3;border-radius:12px}
+    #hero .bottom{display:block;padding:44vh 16px 0;margin-top:0}
+    #hero .bottom p{max-width:100%}
+    #hero .bottom .scrollhint{margin-top:18px}
+    #pin .layers{right:16px;left:16px;width:auto;bottom:74px}
+    #pin .sticky{padding:64px 18px 22px}
+    .foot .grid4{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    #stage{width:96vw;top:36%;aspect-ratio:1/1}
+    #hero h1{font-size:clamp(30px,9.6vw,44px)}
+    #hero .bottom{padding-top:40vh}
+    #pin .layers div{font-size:10px;gap:8px}
   }
 
   /* ---------- light 'paper' theme ---------- */
@@ -355,8 +375,11 @@ for (let i = 0; i < NFRAMES; i++){
 
 function sizeFilm(){
   const dpr = Math.min(2, devicePixelRatio || 1);
-  film2d.width  = Math.min(FRAME_W, Math.round(innerWidth  * dpr));
-  film2d.height = Math.round(film2d.width * innerHeight / innerWidth);
+  const box = (film2d.parentElement || document.body).getBoundingClientRect();
+  const bw = Math.max(280, box.width || innerWidth);
+  const bh = Math.max(180, box.height || innerWidth * 662 / 1280);
+  film2d.width  = Math.min(FRAME_W, Math.round(bw * dpr));
+  film2d.height = Math.max(1, Math.round(film2d.width * bh / bw));
 }
 sizeFilm();
 addEventListener('resize', () => { sizeFilm(); lastDrawn = -1; });
@@ -378,12 +401,14 @@ function drawFrame(i, force){
   if (real < 0) return;
   const img = frames[real];
   const cw = film2d.width, ch = film2d.height;
-  const scale = cw / FRAME_W;                 // 1:1 with the source width — no resampling
+  const scale = Math.max(cw / FRAME_W, ch / FRAME_H);   // cover the plate, never stretch
   const dw = FRAME_W * scale, dh = FRAME_H * scale;
   const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
   fctx.fillStyle = '#ffffff';
   fctx.fillRect(0, 0, cw, ch);
+  fctx.filter = 'contrast(1.06) saturate(.97)';
   fctx.drawImage(img, dx, dy, dw, dh);
+  fctx.filter = 'none';
   // paint out the burned-in step caption and the generator watermark
   // lift the studio white onto the page paper so the plate has no visible edges
   fctx.globalCompositeOperation = 'multiply';
@@ -1003,7 +1028,7 @@ function setPalette(k){
   }
   const r = document.documentElement.style;
   r.setProperty('--acc', p.acc);          // light theme: only the accent is palette-driven
-  document.body.style.background = p.bg;
+  document.body.style.background = '#F2F0EB';   // light paper theme, palette never repaints the page
   document.querySelectorAll('.dot').forEach(d=>{
     d.style.outline = (d.title===k) ? '2px solid '+p.fg : 'none';
     d.style.outlineOffset = '2px';
@@ -1037,6 +1062,7 @@ const easeInOut = x => x<.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2;
 const clamp01 = x => Math.min(1, Math.max(0, x));
 
 let rawE = 0, smoothE = 0, lastT = performance.now(), lastRaw = -1, lastRawAt = 0;
+let lastE = -1, lastMoving = false;
 const CLEAN = Q.has('clean');
 const FIXED_E = Q.has('e') ? Math.min(1, Math.max(0, parseFloat(Q.get('e')) || 0)) : null;
 if (CLEAN) document.body.classList.add('clean');
@@ -1104,7 +1130,16 @@ function loop(){
   layerEls.forEach(el=> el.classList.toggle('on', +el.dataset.k === 5 - lvl));
 
   if (!window.__filmReady) renderer.render(scene, camera);
-  else drawFrame(Math.round(smoothE * (NFRAMES - 1)));
+  else {
+    drawFrame(Math.round(smoothE * (NFRAMES - 1)));
+    // hide softness in motion, show the still sharp
+    const moving = Math.abs(smoothE - lastE) > 0.0006;
+    if (moving !== lastMoving){
+      lastMoving = moving;
+      film2d.style.filter = moving ? 'blur(.7px)' : 'none';
+    }
+    lastE = smoothE;
+  }
   requestAnimationFrame(loop);
 }
 
